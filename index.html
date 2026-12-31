@@ -1,0 +1,395 @@
+<!DOCTYPE html><html lang="pl" style="visibility:hidden"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SWD PSP v1.5.0 - Symulator</title>
+    <link rel="stylesheet" href="style.css?v=8110">
+    <style>
+    .phoneDesk select {max-width: min(320px,90%);}
+    .phoneGrid {display:grid;grid-template-columns: minmax(240px,34%) minmax(0,1fr);gap:10px;margin:10px 0}
+    .phoneSide input {width:100%;box-sizing:border-box;margin:5px 0}
+    .phoneRows {height:300px;overflow:auto;background:white;border:1px solid #969696}
+    .phoneRows .btn-win {display:block;width:100%;height:auto;white-space:normal;overflow-wrap:anywhere;text-align:left;background:white;border:0;border-bottom:1px solid #ccc;padding:6px 8px;cursor:pointer}
+    .phoneRows button:hover {background:#e5f1fc}
+    .phoneRows button[aria-pressed=true],.phoneTitle {background:#082565;color:white}
+    .phoneRows button[data-state=ringing] {border-left:5px solid #dc3e17}
+    .phoneRows button[data-state=active] {border-left:5px solid #24853f}
+    .phoneName,.phoneTitle {font-weight:bold}
+    .phoneTitle {padding:7px;margin-bottom:5px}
+    .phoneMeta,.phoneInfo {font-size:11px;line-height:1.55}
+    .phonePanel pre {overflow-wrap:anywhere;margin:6px 0}
+    @media(max-width:680px){.phoneGrid{grid-template-columns:100%}.phoneRows{height:130px}}
+    #main-radio-chat, #main-radio-chat *, [id^="radio-chat-"], [id^="radio-chat-"] *,
+    .swd-extra pre, .swd-extra pre *, #cpr-desc, #cpr-desc * { -webkit-user-select:text; user-select:text; cursor:text; }
+    #cpr-desc { white-space:pre-wrap; }
+    </style>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" /><style>.er-form fieldset{border:1px solid #aaa;margin:6px 0;padding:8px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;background:#ece9d8}.er-form legend{font-weight:bold}.er-form label{display:flex;flex-direction:column;gap:3px;min-width:0}.er-form input,.er-form select,.er-form textarea{width:100%;box-sizing:border-box;font:inherit}.er-form label:has(textarea){grid-column:1/-1}.er-form textarea{min-height:80px}</style><style>
+#dutySheet{position:fixed;inset:4vh 5vw;background:white;color:#162a43;overflow:auto;z-index:2147483646;padding:20px;box-shadow:0 0 0 100vmax #0008;font:14px Arial}
+#dutySheet table{width:100%;border-collapse:collapse;font-size:13px;margin:12px 0}
+#dutySheet td,#dutySheet th{padding:6px;border:1px solid #bac6d3;text-align:left;white-space:normal}
+#dutySheet th{background:#e7edf5}
+@media print{body:has(#dutySheet)>:not(#dutySheet),#dutySheet nav{display:none!important}
+html:has(#dutySheet),body:has(#dutySheet),#dutySheet{position:static!important;overflow:visible!important;display:block!important;height:auto!important;width:auto!important;box-shadow:none;padding:0}
+#dutySheet tr{break-inside:avoid}#dutySheet h3{break-after:avoid}}
+.top-menu{flex-wrap:wrap;row-gap:2px} #ewid-panel,.swd-extra{margin:auto;box-sizing:border-box} #ewid-panel section[hidden]{display:none} #ewid-panel button:disabled{opacity:.55} #ewid-panel input,#ewid-panel textarea{user-select:text}
+
+</style></head><body>
+
+    <div class="top-menu">
+        <div class="menu-item">System</div>
+        <div class="menu-item" onclick="switchMainView('table')">Widok</div>
+        <div class="menu-item" onclick="openReportsModal()">Rejestr Wyjazdów</div>
+        <div class="menu-item">Ewid</div><div class="menu-item" onclick="desk8()">Karty</div><div class="menu-item" onclick="catalogue8()">Monitoring</div><div class="menu-item" onclick="weatherPanel87()">Pogoda</div>
+        <div class="menu-item" onclick="openSiSModal()">Siły i środki</div>
+        <div class="menu-item" onclick="switchMainView('map')">Mapy</div>
+        <div class="menu-item" onclick="switchMainView('table')">Podział Bojowy</div>
+        <div class="menu-item" onclick="openReportsModal()">Zestawienia i raporty</div>
+        <div class="menu-item devices-menu" id="menu-devices"><button type="button" class="device-toggle" id="menu-devices-toggle" aria-expanded="false" aria-controls="devices-popup">Urządzenia ▾</button><div id="devices-popup" class="devices-popup" hidden><button type="button" id="menu-dsp">DSP</button><button id="panel90" type="button">DWA</button><button id="desk90" type="button">Dyżurny SKKM</button></div></div>
+        <div class="menu-item">Okna</div>
+        <div class="menu-item" onclick="openCommunicator()">Komunikator</div>
+        <div class="menu-item">Pomoc</div>
+    </div>
+
+    <div class="workspace">
+        <div class="tabs-bar">
+<button class="tab-btn" onclick="switchTab('PSP')">PSP</button>
+<button class="tab-btn" onclick="switchTab('OSP')">OSP</button>
+<button class="tab-btn" id="btn-tab-map" onclick="switchMainView('map')">🗺️ Mapa Operacyjna</button>
+<button class="tab-btn" onclick="journalPanel900()">Dziennik</button>
+<button class="tab-btn" onclick="openReportsModal()">📊 Zestawienia i Raporty</button>
+<button class="tab-btn" onclick="openEremizaHistory()">e-Remiza</button>
+<button class="tab-btn" onclick="inspectionPanel()">Inspekcje OSP / JRG</button>
+<button class="tab-btn" onclick="openSwdPhone()">Połączenia telefoniczne <span id="swd-phone-icon"></span></button>
+<style>.workspace > .tabs-bar,.details-bar{flex-wrap:wrap}.details-bar .btn-win{font-size:11px;padding:1px 5px}@keyframes swdPhoneBlink{50%{opacity:0}}</style>
+<button class="tab-btn" onclick="serviceBoard()">Służby współdziałające</button>
+        </div>
+
+        <div style="flex: 1; display: flex; flex-direction: column; gap: 4px; overflow: hidden;">
+            <div id="view-map-container" style="flex: 1; display: none; width: 100%; min-height: 260px; border: 1px solid #7f9db9; position: relative;">
+                <div id="leaflet-map" style="width: 100%; height: 100%;"></div>
+            </div>
+            <div id="grid-psp" class="units-grid"></div>
+            <div id="grid-osp" class="units-grid" style="display: none;"></div>
+
+            <div class="bottom-panel">
+                <div class="left-events">
+                    <div style="display: flex; gap: 8px; align-items: center;">
+                        <button class="btn-win" onclick="openNewEventModal()">Utwórz kartę zdarzenia</button>
+                        <button class="btn-win" style="background: #ffe6e6; border-color: #b30000; font-weight: bold; color: #800000;" onclick="simulateIncomingCPR()">⚡ Symuluj nowe zgłoszenie z CPR (112)</button>
+                        <button class="btn-win" id="btn-open-radio" style="background: #e6f2ff; border-color: #0a246a; font-weight: bold; color: #0a246a;" onclick="openRadioForSelectedEvent()">📻 Radio zdarzenia</button>
+                    </div>
+                    <div class="events-table-container">
+                        <table class="events-table">
+                            <thead>
+                                <tr>
+                                    <th>ID zdarzenia</th>
+                                    <th>Nr meldunku</th>
+                                    <th>Data/Godzina</th>
+                                    <th>KP/KM</th>
+                                    <th>JRG</th>
+                                    <th>Miejsce</th>
+                                    <th>Zastępy</th>
+                                    <th>Rodzaj</th>
+                                    <th>Opis</th>
+                                    <th>Czas / Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="events-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="right-details">
+                    <div class="details-bar">
+                        <button style="font-size: 10px;">S</button>
+                        <button style="font-size: 10px; font-weight: bold;">L</button>
+                        <button class="btn-win" onclick="openOperations()">Dowodzenie</button>
+                        <button class="btn-win" onclick="callFromCard()">Oddzwoń</button>
+                        <button class="btn-win" style="color:#842000" hidden id="info900" onclick="openOperations()"></button> <button id="history847" class="btn-win" hidden onclick="showHistory847()">Historia obiektu</button> <span id="details-title">Szczegóły zdarzenia</span>
+                    </div>
+                    <div style="padding: 4px; flex: 1; overflow-y: auto;">
+                        <table class="sis-table">
+                            <thead>
+                                <tr>
+                                    <th>Nazwa</th>
+                                    <th>Obsada</th>
+                                    <th>Jednostka</th>
+                                    <th>Status SiS</th>
+                                </tr>
+                            </thead>
+                            <tbody id="details-sis-body">
+                                <tr><td colspan="4" style="text-align: center; color: #888;">Brak wybranego zdarzenia</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="cpr-window" id="cpr-modal">
+            <div class="cpr-header">
+                <span>🚨 NOWE ZGŁOSZENIE SI WCPR (112)</span>
+                <div style="display: flex; gap: 2px;">
+                    <div class="modal-min" onclick="minimizeCPR()">_</div>
+                    <div class="modal-close" onclick="closeCPR()">×</div>
+                </div>
+            </div>
+            <div class="modal-body" style="background: #fff;">
+                <div class="form-title" style="color: #b30000;">Formatka zgłoszenia z Centrum Powiadamiania Ratunkowego</div>
+                <div style="margin-bottom: 6px; padding: 4px; background: #fff0f0; border: 1px solid #ffcccc;">
+                    <b>ID CPR:</b> <span id="cpr-id">WCPR-2026-9932</span><br>
+                    <b>Miejscowość:</b> <span id="cpr-city">Lublin</span><br>
+                    <b>Adres:</b> <span id="cpr-street">al. Spółdzielczości Pracy 36</span><br>
+                    <b>Zgłaszający:</b> <span id="cpr-caller">Jan Kowalski (tel. 601-234-567)</span>
+                </div>
+                <div class="form-title">Treść powiadomienia:</div>
+                <button hidden id="dup8" style="color:#940000;white-space:normal;width:100%;padding:5px"></button><div id="cpr-desc" style="padding: 6px; background: #f9f9f9; border: 1px solid #ccc; font-style: italic; margin-bottom: 8px;">
+                    Zgłoszenie pożaru sadzy w przewodzie kominowym budynku mieszkalnego jednorodzinnego.
+                </div>
+                <div style="display: flex; flex-wrap:wrap; gap: 4px; justify-content: flex-end;">
+                    <button class="btn-win" onclick="joinCard6()">Dołącz do zdarzenia</button>
+                    <button class="btn-win" onclick="closeCPR(false)">Odrzuć</button>
+                    <button id="line112" hidden class="btn-win" onclick="openSwdPhone(currentLine112()?.key)">Rozmowa 112</button>
+                    <button class="btn-win" onclick="minimizeCPR()">Minimalizuj</button>
+                    <button class="btn-win" style="font-weight: bold; background: #e2f0d9;" onclick="acceptCPRToEvent()">Przyjmij</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="minimized-bar" id="minimized-bar">
+        <span style="color: #555; font-style: italic; margin-right: 6px;">Zminimalizowane okna:</span>
+    </div>
+
+    <div class="status-bar">
+        <span>Zalogowano jako: <b>aspirant damja</b></span>
+        <div class="status-box" style="margin-left: auto;">Transmisja</div>
+        <div class="status-box">Stan SIWCPR: Stan połączenia: OK</div>
+        <div class="status-box">Terminale statusów</div>
+        <div class="status-box" id="clock-box" style="white-space:pre-line; text-align:center; line-height:1.35; min-width:190px;">Środa, 15.07.2026 • Lato&#10;08:15:00&#10;☀ Dzień | Prędkość 1×</div>
+    </div>
+
+    <!-- MODAL: KARTA ZDARZENIA -->
+    <div class="modal-overlay" id="modal-event">
+        <div class="modal-window" style="width: 920px; height: 720px;">
+            <div class="modal-header">
+                <span id="modal-event-title">Nowa Karta Zdarzenia</span>
+                <div class="modal-close" onclick="cancelCardDraft()">×</div>
+            </div>
+
+            <div class="tabs-bar" style="padding: 4px 6px 0 6px; background: #d4d0c8;">
+                <button class="tab-btn active" id="tab-modal-dane" onclick="switchModalTab('dane')">Dane Zdarzenia</button>
+                <button class="tab-btn" id="tab-modal-czasy" onclick="switchModalTab('czasy')">Czasy operacyjne</button>
+<button class="tab-btn" id="tab-modal-groups" onclick="switchModalTab('groups')">Grupy specjalistyczne</button>
+            </div>
+
+            <div class="modal-body">
+                <div id="modal-tab-dane-content">
+                    <div class="form-box" style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <b>Siły i Środki:</b> <span id="lbl-selected-count">Wybrano pojazdów: 0</span>
+                        </div>
+                        <button class="btn-win" onclick="openDispatchModal()">Dyspozycja</button>
+                    </div>
+
+                    <div class="form-box">
+                        <div class="form-row">
+                            <div class="form-group" style="flex: 1;">
+                                <label>Czas:</label>
+                                <input type="text" id="inp-ev-time">
+                            </div>
+                            <div class="form-group" style="flex: 1;">
+                                <label>Przyjęto:</label>
+                                <select id="inp-ev-received">
+                                    <option>Telefon</option>
+                                    <option>CPR</option>
+                                </select>
+                            </div>
+                            <div class="form-group" style="flex: 1;">
+                                <label>Kanał:</label>
+                                <select><option>Straż Pożarna</option></select>
+                            </div>
+                            <div class="form-group" style="flex: 1;">
+                                <label>Jednostka:</label>
+                                <select id="inp-ev-jrg" onchange="updateEventJrgRegionDisplay(this.value)">
+                                    <option>KM PSP Lublin</option>
+                                    <option>JRG 1 Lublin</option>
+                                    <option>JRG 2 Lublin</option>
+                                    <option>JRG 3 Lublin</option>
+                                    <option>JRG 4 Lublin</option>
+                                    <option>JRG Bełżyce</option>
+                                    <option>JRG Bychawa</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; gap: 6px;">
+                        <div style="flex: 1.3; display: flex; flex-direction: column; gap: 4px;">
+                            <div class="form-box">
+                                <div class="form-title">Lokalizacja</div>
+                                <div class="form-group" style="position: relative;">
+                                    <label>Miejscowość:</label>
+                                    <input type="text" id="inp-ev-city" placeholder="Wpisz np. Lublin, Świdnik, Świdnik Mały..." oninput="handleCityInput(this)">
+                                    <div id="city-suggestions" class="suggestions-list" style="display:none; width: 100%; top: 38px;"></div>
+                                </div>
+                                <div class="form-group" style="margin-top: 4px;">
+                                    <label>Gmina/pow./woj.:</label>
+                                    <input type="text" id="inp-ev-region" readonly style="background: #eee;">
+                                </div>
+                                <div class="form-group" style="margin-top: 4px;">
+                                    <label>Adres: <button hidden type="button" style="color:#970000" id="dupCard8"></button></label>
+                                    <input type="text" id="inp-ev-street" placeholder="Ulica / Nr budynku">
+                                </div>
+                                <div class="form-row" style="margin-top: 4px;">
+                                    <div style="display:grid;grid-template-columns:auto minmax(40px,1fr) auto minmax(43px,1fr) auto 40px auto minmax(48px,1.3fr);gap:3px;align-items:center;width:100%">
+                                    <label for="inp-ev-site">Obiekt:</label><input id="inp-ev-site" type="text" maxlength="120" style="grid-column:2/-1;min-width:0">
+                                    <label for="inp-ev-roadNo">Nr drogi:</label><input id="inp-ev-roadNo" type="text" maxlength="120" style="min-width:0;width:100%;box-sizing:border-box">
+                                    <label for="inp-ev-kmMark">Pikietaż:</label><input id="inp-ev-kmMark" type="text" maxlength="120" style="min-width:0;width:100%;box-sizing:border-box">
+                                    <label for="inp-ev-floorNo">Piętro:</label><input id="inp-ev-floorNo" type="number" maxlength="120" style="min-width:0;width:100%;box-sizing:border-box">
+                                    <label for="inp-ev-floorText">Opis piętra:</label><input id="inp-ev-floorText" type="text" maxlength="120" style="min-width:0;width:100%;box-sizing:border-box"></div>
+                                </div>
+                            </div>
+
+                            <div class="form-box">
+                                <div class="form-title">Informacje dodatkowe - opis zdarzenia</div>
+                                <textarea id="inp-ev-desc" style="width: 100%; height: 50px;" placeholder="Wpisz np. pożar sadzy, kolizja..."></textarea>
+                                <div id="additional6" hidden style="max-height:120px;overflow:auto;background:white;padding:5px"></div>
+                            </div>
+
+                            <div class="form-box">
+                                <div class="form-title">Zdarzenie</div>
+                                <div class="form-row">
+                                    <label><input type="radio" name="ev-type" value="P" checked onclick="updateSubtypes('P')"> P</label>
+                                    <label><input type="radio" name="ev-type" value="MZ" onclick="updateSubtypes('MZ')"> MZ</label>
+                                    <label><input type="radio" name="ev-type" value="AF" onclick="updateSubtypes('AF')"> AF</label>
+                                    <label><input type="radio" name="ev-type" value="CW" onclick="updateSubtypes('CW')"> CW</label>
+                                    <label><input type="radio" name="ev-type" value="WG" onclick="updateSubtypes('WG')"> WG</label>
+                                    <label><input type="radio" name="ev-type" value="BL" onclick="updateSubtypes('BL')"> BL</label>
+                                    <label><input type="radio" name="ev-type" value="ZPR" onclick="updateSubtypes('ZPR')"> ZPR</label>
+                                    <label><input type="radio" name="ev-type" value="PZR" onclick="updateSubtypes('PZR')"> PZR</label>
+                                </div>
+                                <div class="form-group" style="margin-top: 4px;" id="subtype-group">
+                                    <label>Podrodzaj:</label>
+                                    <select id="inp-ev-subtype"></select>
+                                </div>
+                                <div class="form-row" style="margin-top: 4px;">
+                                    <div class="form-group" style="flex:1;">
+                                        <label>Jedn. prow.:</label>
+                                        <select id="inp-ev-lead">
+                                            <option>KM PSP Lublin</option>
+                                            <option>JRG 1 Lublin</option>
+                                            <option>JRG 2 Lublin</option>
+                                            <option>JRG 3 Lublin</option>
+                                            <option>JRG Bełżyce</option>
+                                            <option>JRG Bychawa</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group" style="flex:1;">
+                                        <label>Teren działania:</label>
+                                        <select id="inp-ev-area">
+                                            <option>KM PSP Lublin</option>
+                                            <option>JRG 1 Lublin</option>
+                                            <option>JRG 2 Lublin</option>
+                                            <option>JRG 3 Lublin</option>
+                                            <option>JRG Bełżyce</option>
+                                            <option>JRG Bychawa</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="flex: 1; display: flex; flex-direction: column; gap: 4px;">
+                            <div class="form-box">
+                                <div class="form-title">Dane zgłaszającego</div>
+                                <div class="form-group"><label>Imię:</label><input type="text" id="inp-caller-name"></div>
+                                <div class="form-group"><label>Nazwisko:</label><input type="text" id="inp-caller-surname"></div>
+                                <div class="form-group"><label>Nr telefonu:</label><input type="text" id="inp-caller-phone"></div>
+                            </div>
+
+                            <div class="form-box">
+<button class="btn-win" id="service-picker" onclick="chooseServices()">Służby współdziałające (0) ▼</button>
+
+
+
+
+
+
+
+                            </div>
+
+                            <div class="form-box">
+                                <div class="form-title">Flagi zdarzenia</div>
+                                <div class="flags-container" id="event-flags"></div>
+                                <label for="event-notes" style="display:block;margin-top:8px">Notatki dyspozytorów</label>
+                                <textarea id="event-notes" maxlength="2000" rows="3" style="width:100%;box-sizing:border-box"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+<div id="modal-tab-groups-content" style="display:none;padding:12px"></div>
+                <div id="modal-tab-czasy-content" style="display: none;">
+                    <div class="form-box">
+                        <div class="form-title">Czasy operacyjne zdarzenia</div>
+                        <div class="form-group"><label>Czas rozpoczęcia:</label><input type="text" id="time-start"></div>
+                        <div class="form-group" style="margin-top: 4px;"><label>Czas Lokalizacji:</label><input type="text" id="time-lok"></div>
+                        <div class="form-group" style="margin-top: 4px;"><label>Czas zakończenia:</label><input type="text" id="time-end"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div style="padding: 6px; background: #e1e1e1; border-top: 1px solid #aaa; display: flex; justify-content: flex-end; gap: 8px;">
+                <button class="btn-win" style="background: #ffcccc; color: #800000;" onclick="finishCurrentEvent()">Zakończ zdarzenie / Przywróć SiS</button>
+                <button class="btn-win" onclick="cancelCardDraft()">❌ Anuluj</button>
+                <button class="btn-win" style="font-weight: bold; background: #e2f0d9;" onclick="saveEvent()" title="Zapisuje zmiany i dysponuje nowo wybrane zastępy">Zapisz kartę</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modal-dispatch">
+        <div class="modal-window" style="width: 550px; height: 500px;">
+            <div class="modal-header">
+                <span id="dispatch-modal-title">Wybór Sił i Środków (wg odległości)</span>
+                <div class="modal-close" onclick="closeModal('modal-dispatch')">×</div>
+            </div>
+            <div id="dispatch-info-bar" style="background: #f0f4f9; padding: 4px 8px; border-bottom: 1px solid #7f9db9; font-weight: bold; color: #0a246a;">
+                Kolejność jednostek od najbliższej do miejsca zdarzenia
+            </div>
+            <div class="modal-body" id="dispatch-list" style="background: #ece9d8; padding: 6px;"></div>
+            <div style="padding: 6px; background: #e1e1e1; border-top: 1px solid #aaa; display: flex; justify-content: flex-end; gap: 6px;">
+                <button class="btn-win" onclick="closeModal('modal-dispatch')">Anuluj</button>
+                <button class="btn-win" style="font-weight: bold; background: #e2f0d9;" onclick="confirmDispatch()">Zatwierdź wybór</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modal-osp-alarm">
+      <div class="modal-window" style="width:850px;max-width:95vw;height:680px;max-height:90vh">
+        <div class="modal-header"><span>Alarmowanie OSP</span><div class="modal-close" onclick="if(!ospAlarmBusy)closeModal('modal-osp-alarm')">×</div></div>
+        <div class="tabs-bar"><button class="tab-btn active" id="osp-digitex-tab" onclick="switchOspAlarm('digitex')">Digitex – Alarmowanie OSP</button><button class="tab-btn" id="osp-eremiza-tab" onclick="switchOspAlarm('eremiza')">Alarmowanie OSP e-Remiza</button></div>
+        <div style="padding:8px">Zdarzenie: <select id="osp-alarm-event" onchange="renderOspAlarm()"></select></div>
+        <div class="modal-body" style="overflow:auto;background:#ece9d8">
+          <div id="osp-alarm-details" style="background:white;border:1px solid #aaa;padding:6px"></div>
+          <div style="padding:8px 0"><b>Wybór jednostek i zastępów OSP</b> <input id="osp-alarm-search" placeholder="Szukaj OSP lub pojazdu" oninput="filterOspAlarm()"></div>
+          <div id="osp-alarm-list"></div>
+        </div>
+        <div style="padding:8px;display:flex;justify-content:flex-end;gap:8px"><button class="btn-win" onclick="if(!ospAlarmBusy)closeModal('modal-osp-alarm')">Zamknij</button><button class="btn-win" id="osp-alarm-send" onclick="sendOspAlarm()">Alarmuj</button></div>
+      </div>
+    </div>
+    <div class="modal-overlay" id="modal-eremiza-history"><div class="modal-window" style="width:850px;max-width:95vw;height:650px;max-height:90vh"><div class="modal-header"><span>e-Remiza – historia alarmowania OSP</span><div class="modal-close" onclick="closeModal('modal-eremiza-history')">×</div></div><div style="padding:8px">Jednostka: <select id="eremiza-unit" onchange="renderEremizaHistory()"></select></div><div class="modal-body" style="display:grid;grid-template-columns: 1fr 1.4fr;gap:12px;overflow:auto"><div id="eremiza-history-list"></div><div id="eremiza-history-detail"></div></div></div></div>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+    const countyFiles=sessionStorage.getItem('swd-county')==='swidnicki'?['swidnik.js?v=851','swidnik-mapa.js?v=851']:sessionStorage.getItem('swd-county')==='lubartowski'?['lubartow.js?v=843','lubartow-mapa.js?v=839']:sessionStorage.getItem('swd-county')==='leczynski'?['leczna.js?v=847','leczna-mapa.js?v=836']:sessionStorage.getItem('swd-county')==='pulawski'?['pulawy.js?v=843','pulawy-mapa.js?v=830']:sessionStorage.getItem('swd-county')==='opolski'?['opole.js?v=843','opole-mapa.js?v=824']:['zatory.js?v=830','profiles.js?v=8.12.1-sis5','jrg-abakus-index.js?v=8.10.6'];
+    for(const src of countyFiles)document.write('<script src="'+src+'"><\/script>');
+    </script>
+    <script src="script.js?v=910"></script>
+<script src="multiplayer.js?v=848"></script>
+<script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-auth-compat.js"></script>
+<script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
+<script src="firebase-config.js?v=8122bh1"></script>
+<script src="province.js?v=851"></script>
+<script src="auth.js?v=851"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+SWD-PSP Lublin 8.12.0 • multiplayer
+
+Zmiany względem 8.11.2
+• OSP Jakubowice Konińskie – Kolonia, 337[L]50, ma własny selekt WAV.
+• Oficer operacyjny wyjeżdża automatycznie od 15 zastępów. Pierwszeństwo ma dostępny samochód operacyjny jego JRG, następnie KM PSP. Wcześniej można go wysłać ręcznie.
+• Do dozoru zostaje pierwszy odpowiedni zastęp OSP. Jeśli pierwszy jest spoza KSRG, a drugi należy do KSRG, pierwszeństwo ma drugi.
+• W grupie wysokościowej usunięto 302-71, w technicznej 303-91 zastępuje 303-90.
+• Tankowanie i odbiór sprzętu odbywają się w rejonie JRG. Wyjazdy sportowe na Arenę pozostają dostępne.
+• Radio uwzględnia cel wyjazdu, etap działań i kontekst rozmowy. KDR może zgłosić inny rodzaj zdarzenia po rozpoznaniu. Dyspozytor decyduje o zmianie karty.
+• Przyjęte ustawienia symulacji obejmują 15% szans na zmianę rozpoznania w pasujących scenariuszach oraz 3% szans na delegację w dzień roboczy i 10% w weekend.
+
+Instalacja
+Zachowaj kopię projektu, eksport zmiany i ustawienia hostingu. Rozpakuj zawartość w katalogu głównym projektu.
+Przy aktualizacji z 8.11.2 na GitHub Pages podmień index.html, script.js i dodaj selekty/selekt-osp-jakubowice-koninskie-kolonia.wav.
+Na hostingu Node zaktualizuj również server/commands.js i uruchom ponownie Node. Gracze powinni odświeżyć stronę przez Ctrl+F5.
+Nie ma nowych zależności. Testy po instalacji zależności można uruchomić poleceniami node server/check-812.js i node server/check-selekty.js.
