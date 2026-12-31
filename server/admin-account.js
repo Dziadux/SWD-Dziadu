@@ -1,11 +1,14 @@
 // Jednorazowe narzędzie dla właściciela projektu. Nie uruchamia się przy starcie usługi.
-const { initializeApp } = require("firebase-admin/app");
+const { initializeApp, cert } = require("firebase-admin/app");
 const { getAuth } = require("firebase-admin/auth");
 const { randomBytes } = require("node:crypto");
 const { createInterface } = require("node:readline/promises");
 const uid = process.env.ADMIN_UID || "h5ervM40d5cMC4TQVPSBhe6RBB93";
 const email = "admin998@nick.swd-psp.invalid";
 initializeApp({
+  ...(!process.env.FIREBASE_AUTH_EMULATOR_HOST && process.env.FIREBASE_SERVICE_ACCOUNT
+    ? { credential: cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT)) }
+    : {}),
   projectId: process.env.FIREBASE_AUTH_EMULATOR_HOST
     ? "demo-swd"
     : "swd-psp-lublin",
