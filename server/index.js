@@ -30,10 +30,10 @@ if (
   throw Error("Nieprawidłowy tryb emulatorów");
 initializeApp({
   ...(!demo && process.env.FIREBASE_SERVICE_ACCOUNT ? { credential: cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT)) } : {}),
-  projectId: demo ? "demo-swd" : "swd-psp-lublin",
+  projectId: demo ? "demo-swd" : "swd-dziadu",,
   databaseURL: demo
     ? "https://demo-swd-default-rtdb.firebaseio.com"
-    : "https://swd-psp-lublin-default-rtdb.europe-west1.firebasedatabase.app",
+    : "https://swd-dziadu-default-rtdb.europe-west1.firebasedatabase.app",
 });
 const auth = getAuth(),
   db = getDatabase().ref("simulatorV1"),
