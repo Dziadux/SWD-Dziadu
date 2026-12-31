@@ -30,7 +30,7 @@ if (
   throw Error("Nieprawidłowy tryb emulatorów");
 initializeApp({
   ...(!demo && process.env.FIREBASE_SERVICE_ACCOUNT ? { credential: cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT)) } : {}),
-  projectId: demo ? "demo-swd" : "swd-dziadu",,
+  projectId: demo ? "demo-swd" : "swd-dziadu",
   databaseURL: demo
     ? "https://demo-swd-default-rtdb.firebaseio.com"
     : "https://swd-dziadu-default-rtdb.europe-west1.firebasedatabase.app",
