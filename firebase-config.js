@@ -9,5 +9,5 @@ window.SWD = {
     appId: "1:95608383930:web:409ebe81523a0f08e07483",
     measurementId: "G-23EHCXCV8R",
   },
-  server: "https://Tvivacious-nourishment-production-def7968a.up.railway.app.com", // na razie zostaw tak
+  server: "https://vivacious-nourishment-production-def7968a.up.railway.app",
 };
